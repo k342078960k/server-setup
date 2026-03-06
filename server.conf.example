@@ -1,0 +1,39 @@
+# ============================================================
+# 服务器配置文件
+#
+# 使用方法：
+#   1. 复制本文件: cp server.conf.example server.conf
+#   2. 编辑 server.conf，填写你的服务器信息
+#   3. 运行: bash setup-all.sh
+#
+# ⚠️ server.conf 已在 .gitignore 中，不会被提交到 Git
+# ============================================================
+
+# 服务器公网 IP（购买后在云控制台查看）
+SERVER_IP=""
+
+# SSH 初始端口（刚买来服务器的 SSH 端口）
+#   - 纯净系统（Ubuntu/CentOS）: 22
+#   - 阿里云 Docker 镜像: 58222
+#   - 不确定 → 云控制台 VNC 执行: grep "^Port" /etc/ssh/sshd_config
+INIT_PORT="22"
+
+# root 密码（购买时设置的，或在云控制台重置的）
+ROOT_PASSWORD=""
+
+# ==================== 以下通常不需要改 ====================
+
+# 目标 SSH 端口
+# init-server.sh 会把端口改成这个值，之后所有连接都用这个端口。
+# 可以填任意不常用的端口（建议 10000-65535），比如 58222、39022、42222 等。
+# 作用是避开默认 22 端口，减少被暴力扫描的概率。
+SSH_PORT="58222"
+
+# 运维用户名
+DEPLOY_USER="deploy"
+
+# deploy 临时密码（仅在 bootstrap 阶段使用，init-server.sh 会禁用密码登录）
+DEPLOY_PASSWORD="TempPass123!"
+
+# SSH config 快捷名称（配完后 ssh <alias> 就能登录）
+SSH_ALIAS="myserver"

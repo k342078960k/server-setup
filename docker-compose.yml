@@ -1,0 +1,62 @@
+# ============================================================
+# Docker Compose - 服务编排配置
+# 包含: Nginx (反向代理) + App (后端 API 占位)
+# 用法: docker compose up -d
+# ============================================================
+
+services:
+  # Nginx 反向代理 + 静态文件服务
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - /opt/data/photos:/usr/share/nginx/photos:ro
+    depends_on:
+      - app
+    networks:
+      - app-network
+
+  # 后端 API（占位，等 xhs_server 项目做好后替换）
+  app:
+    image: python:3.11-slim
+    container_name: xhs-api
+    restart: unless-stopped
+    working_dir: /app
+    command: >
+      sh -c "pip install fastapi uvicorn --quiet &&
+             python -c \"
+      from fastapi import FastAPI
+      from fastapi.responses import JSONResponse
+      import uvicorn
+
+      app = FastAPI(title='XHS Server')
+
+      @app.get('/')
+      def root():
+          return {'status': 'ok', 'message': '服务器已就绪，等待项目部署'}
+
+      @app.get('/health')
+      def health():
+          return {'status': 'healthy'}
+
+      uvicorn.run(app, host='0.0.0.0', port=8000)
+      \""
+    ports:
+      - "8000:8000"
+    volumes:
+      - /opt/data:/data
+    environment:
+      - TZ=Asia/Shanghai
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

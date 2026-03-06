@@ -1,0 +1,16 @@
+# 真实配置（含密码和 IP）
+server.conf
+
+# macOS
+.DS_Store
+
+# 编辑器
+*.swp
+*.swo
+*~
+
+# SSL 证书（将来可能会有）
+nginx/ssl/
+*.pem
+*.key
+*.crt

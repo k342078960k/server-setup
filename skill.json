@@ -1,0 +1,114 @@
+{
+  "name": "server-setup",
+  "version": "1.0.0",
+  "description": "一键初始化并部署云服务器（安全加固 + Docker + Nginx）",
+  "author": "",
+  "tags": ["devops", "server", "docker", "security", "deployment"],
+
+  "requirements": {
+    "local": {
+      "os": "macOS / Linux",
+      "tools": ["ssh", "scp", "bash"],
+      "optional_tools": ["sshpass (自动输密码)"]
+    },
+    "remote": {
+      "os": "CentOS / Alibaba Cloud Linux / Ubuntu / Debian",
+      "access": "root (密码或密钥)",
+      "cloud_provider": "阿里云轻量应用服务器（也适用于其他有公网 IP 的 VPS）"
+    }
+  },
+
+  "inputs": {
+    "required": {
+      "server_ip": {
+        "description": "服务器公网 IP",
+        "example": "1.2.3.4",
+        "cli_flag": "--ip"
+      },
+      "root_password": {
+        "description": "root 密码",
+        "example": "your-password",
+        "cli_flag": "--password",
+        "sensitive": true
+      }
+    },
+    "optional": {
+      "init_port": {
+        "description": "SSH 初始端口（刚买来的端口）",
+        "default": "22",
+        "cli_flag": "--init-port",
+        "notes": "纯净系统=22, 阿里云Docker镜像=58222"
+      },
+      "ssh_port": {
+        "description": "目标 SSH 端口（脚本会改成这个）",
+        "default": "58222",
+        "cli_flag": "--ssh-port",
+        "notes": "10000-65535 之间任意数字"
+      },
+      "deploy_user": {
+        "description": "运维用户名",
+        "default": "deploy",
+        "cli_flag": "--user"
+      },
+      "ssh_alias": {
+        "description": "SSH config 快捷名称",
+        "default": "myserver",
+        "cli_flag": "--alias"
+      }
+    }
+  },
+
+  "execution": {
+    "one_time_setup": {
+      "command": "bash setup-local.sh",
+      "description": "生成 SSH 密钥 + 安装 sshpass（每台 Mac 只需一次）",
+      "platform": "local"
+    },
+    "interactive": {
+      "steps": [
+        "cp server.conf.example server.conf",
+        "vim server.conf  # 填写 SERVER_IP, INIT_PORT, ROOT_PASSWORD",
+        "bash setup-all.sh"
+      ]
+    },
+    "automated": {
+      "command": "bash setup-all.sh --ip <IP> --password <PWD> --yes",
+      "description": "全自动模式，无需交互（适合 AI agent 调用）",
+      "example": "bash setup-all.sh --ip 1.2.3.4 --password 'MyP@ss' --init-port 22 --yes",
+      "notes": "需要服务器允许密码 SSH，否则会失败（需 VNC 人工介入）"
+    }
+  },
+
+  "outputs": {
+    "ssh_command": "ssh <alias>",
+    "web_url": "http://<server_ip>",
+    "api_url": "http://<server_ip>/api/",
+    "health_url": "http://<server_ip>/health",
+    "server_directories": {
+      "apps": "/opt/apps/",
+      "data": "/opt/data/",
+      "photos": "/opt/data/photos/",
+      "backups": "/opt/data/backups/"
+    }
+  },
+
+  "what_it_does": [
+    "创建 deploy 运维用户（免密 sudo）",
+    "配置 SSH 密钥登录，禁用密码登录",
+    "将 SSH 端口改为自定义端口",
+    "禁用 firewalld，用 iptables 管理防火墙（兼容 Docker）",
+    "安装 fail2ban（3次失败封IP 1小时）",
+    "安装/检查 Docker + Compose",
+    "设置时区 Asia/Shanghai",
+    "创建项目目录结构",
+    "部署 Nginx + 占位 API 服务",
+    "写入本地 SSH config 快捷方式"
+  ],
+
+  "known_issues": [
+    "firewalld 与 Docker 的 iptables 规则冲突 → 用 iptables 替代",
+    "阿里云 Docker 镜像 SSH 端口可能不是 22 → 需正确填写 INIT_PORT",
+    "部分镜像默认关闭密码认证 → 需 VNC 手动引导",
+    "Docker Compose 可能未预装 → 脚本自动下载安装"
+  ]
+}
