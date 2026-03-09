@@ -32,9 +32,14 @@ cp server.conf.example server.conf
 # 编辑，填 3 个值：SERVER_IP、INIT_PORT、ROOT_PASSWORD
 vim server.conf
 
-# 一键执行
+# 一键初始化（安全加固 + Docker 安装）
 bash setup-all.sh
+
+# 部署服务（上传配置 + 启动容器）
+bash deploy.sh
 ```
+
+`setup-all.sh` 负责把裸机变成可用的 Docker 服务器，`deploy.sh` 负责把应用部署上去。两步分开，方便后续单独重新部署。
 
 ### 3. 完全自动化模式（AI agent / CI/CD）
 
@@ -82,9 +87,19 @@ http://<服务器IP>
 # API
 http://<服务器IP>/api/
 
-# 重新部署
+# 重新部署（修改了 docker-compose.yml 或 nginx 配置后）
 bash deploy.sh
 ```
+
+## 多项目部署
+
+服务器通过 Nginx 反向代理 + Docker Compose 管理服务，天然支持多项目。添加新项目时：
+
+1. 在 `docker-compose.yml` 中新增一个 service
+2. 在 `nginx/conf.d/` 中添加对应的 location 或 server 配置
+3. `bash deploy.sh` 重新部署
+
+每个项目作为独立容器运行，互不影响。具体配置等项目确定后再处理。
 
 ## 已处理的坑
 
